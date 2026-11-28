@@ -1,0 +1,15 @@
+# Build outputs
+build/
+cmake-build-*/
+*.so
+*.dylib
+*.dll
+*.vst3
+*.component
+tests/test_console
+# SDK / JUCE fetch
+JUCE/
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
