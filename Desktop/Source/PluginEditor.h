@@ -1,5 +1,7 @@
 #pragma once
-#include <JuceHeader.h>
+// JUCE 8 has no JuceHeader.h — include the modules directly.
+#include <juce_gui_basics/juce_gui_basics.h>
+#include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
 
 // Desktop editor: the board as it sits on the desk — 8 channel columns

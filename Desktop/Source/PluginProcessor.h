@@ -1,5 +1,7 @@
 #pragma once
-#include <JuceHeader.h>
+// JUCE 8 has no JuceHeader.h — include the modules directly.
+#include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_audio_basics/juce_audio_basics.h>
 #include "Ssl4000ConsoleDsp.h"
 
 // Ssl4000Console — Desktop VST3 / AU / Standalone, JUCE 8.
