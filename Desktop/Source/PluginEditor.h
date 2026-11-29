@@ -25,6 +25,9 @@ private:
         juce::Slider lfGain, lmfGain, hmfGain, hfGain, compThr, fader, pan;
         juce::ToggleButton mute, solo;
         juce::Label title;
+        std::vector<std::unique_ptr<juce::Label>> labels;
+        std::vector<juce::Label*> knobLabels;
+        juce::Label* faderLabel = nullptr;
         std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliders;
         std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> buttons;
     };
@@ -34,6 +37,9 @@ private:
     juce::Slider busThr, busRatio, busAttack, busRelease, busMakeup, busDrive, master;
     juce::ToggleButton busOn, busAuto;
     juce::Label busTitle, grLabel;
+    std::vector<std::unique_ptr<juce::Label>> labels_;
+    std::vector<juce::Label*> knobLabels_;
+    juce::Label* masterLabel_ = nullptr;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliders_;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> buttons_;
 
