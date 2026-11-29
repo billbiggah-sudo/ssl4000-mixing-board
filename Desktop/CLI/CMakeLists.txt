@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(Ssl4000ConsoleRender VERSION 1.0.0)
+set(CMAKE_CXX_STANDARD 17)
+add_executable(ssl4000-console-render ConsoleRender.cpp)
+target_include_directories(ssl4000-console-render PRIVATE ../../DSP)
+target_compile_options(ssl4000-console-render PRIVATE -O2)
