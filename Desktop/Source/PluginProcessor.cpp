@@ -7,7 +7,9 @@ static void addStripParams(AudioProcessorValueTreeState::ParameterLayout& layout
                            const String& prefix, bool firstChannel) {
     auto f = [&](const String& id, const String& name, float lo, float hi, float def) {
         layout.add(std::make_unique<AudioParameterFloat>(
-            ParameterID{prefix + id, 1}, name, NormalisableRange<float>(lo, hi), def));
+            ParameterID{prefix + id, 1}, name, NormalisableRange<float>(lo, hi), def,
+            AudioParameterFloatAttributes().withStringFromValueFunction(
+                [](float v, int) { return String(v, 2); })));
     };
     auto b = [&](const String& id, const String& name, bool def) {
         layout.add(std::make_unique<AudioParameterBool>(
@@ -58,7 +60,9 @@ Ssl4000ConsoleProcessor::createParameterLayout() {
         addStripParams(layout, "ch" + String(c + 1) + "_", c == 0);
     auto f = [&](const String& id, const String& name, float lo, float hi, float def) {
         layout.add(std::make_unique<AudioParameterFloat>(
-            ParameterID{id, 1}, name, NormalisableRange<float>(lo, hi), def));
+            ParameterID{id, 1}, name, NormalisableRange<float>(lo, hi), def,
+            AudioParameterFloatAttributes().withStringFromValueFunction(
+                [](float v, int) { return String(v, 2); })));
     };
     auto b = [&](const String& id, const String& name, bool def) {
         layout.add(std::make_unique<AudioParameterBool>(ParameterID{id, 1}, name, def));

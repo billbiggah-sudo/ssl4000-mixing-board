@@ -4,12 +4,14 @@ using namespace juce;
 
 static void styleKnob(Slider& s, const String& suffix = "") {
     s.setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
-    s.setTextBoxStyle(Slider::TextBoxBelow, false, 52, 14);
+    s.setTextBoxStyle(Slider::TextBoxBelow, false, 68, 14);
+    s.setNumDecimalPlacesToDisplay(2);
     s.setTextValueSuffix(suffix);
 }
 static void styleFader(Slider& s) {
     s.setSliderStyle(Slider::LinearVertical);
-    s.setTextBoxStyle(Slider::TextBoxBelow, false, 52, 14);
+    s.setTextBoxStyle(Slider::TextBoxBelow, false, 68, 14);
+    s.setNumDecimalPlacesToDisplay(2);
 }
 
 Ssl4000ConsoleEditor::ChannelColumn::ChannelColumn(Ssl4000ConsoleProcessor& proc, int ch) {
@@ -24,6 +26,9 @@ Ssl4000ConsoleEditor::ChannelColumn::ChannelColumn(Ssl4000ConsoleProcessor& proc
         styleKnob(s, suffix);
         addAndMakeVisible(s);
         sliders.push_back(std::make_unique<AudioProcessorValueTreeState::SliderAttachment>(apvts, p + id, s));
+        // The attachment installs the parameter's own text function (6
+        // decimals, overflows the box); override it with 2 decimals.
+        // The suffix is appended separately by the slider.
     };
     knob(lfGain, "lfGain", " dB");
     knob(lmfGain, "lmfGain", " dB");
@@ -45,10 +50,10 @@ Ssl4000ConsoleEditor::ChannelColumn::ChannelColumn(Ssl4000ConsoleProcessor& proc
 
 void Ssl4000ConsoleEditor::ChannelColumn::resized() {
     auto area = getLocalBounds().reduced(4);
-    title.setBounds(area.removeFromTop(20));
-    auto row = [&](Slider& s) { s.setBounds(area.removeFromTop(64)); };
+    title.setBounds(area.removeFromTop(18));
+    auto row = [&](Slider& s) { s.setBounds(area.removeFromTop(58)); };
     row(lfGain); row(lmfGain); row(hmfGain); row(hfGain); row(compThr);
-    fader.setBounds(area.removeFromTop(120));
+    fader.setBounds(area.removeFromTop(100));
     row(pan);
     mute.setBounds(area.removeFromTop(24));
     solo.setBounds(area.removeFromTop(24));
@@ -56,7 +61,6 @@ void Ssl4000ConsoleEditor::ChannelColumn::resized() {
 
 Ssl4000ConsoleEditor::Ssl4000ConsoleEditor(Ssl4000ConsoleProcessor& p)
     : AudioProcessorEditor(p), proc_(p) {
-    setSize(1180, 560);
     for (int c = 0; c < Ssl4000ConsoleProcessor::kNumChannels; ++c) {
         auto col = std::make_unique<ChannelColumn>(p, c);
         addAndMakeVisible(col.get());
@@ -73,6 +77,8 @@ Ssl4000ConsoleEditor::Ssl4000ConsoleEditor(Ssl4000ConsoleProcessor& p)
         styleKnob(s, suffix);
         addAndMakeVisible(s);
         sliders_.push_back(std::make_unique<AudioProcessorValueTreeState::SliderAttachment>(proc_.apvts, id, s));
+        // See ChannelColumn::knob: the attachment's 6-decimal text
+        // overflows the box; use 2 decimals instead.
     };
     knob(busThr, "busThr", " dB");
     knob(busRatio, "busRatio", ":1");
@@ -91,13 +97,17 @@ Ssl4000ConsoleEditor::Ssl4000ConsoleEditor(Ssl4000ConsoleProcessor& p)
     buttons_.push_back(std::make_unique<AudioProcessorValueTreeState::ButtonAttachment>(proc_.apvts, "busOn", busOn));
     buttons_.push_back(std::make_unique<AudioProcessorValueTreeState::ButtonAttachment>(proc_.apvts, "busAuto", busAuto));
     startTimerHz(15);
+    // Size LAST: setSize triggers resized(), which lays out the channels —
+    // sizing before the columns exist left them at 0x0 (invisible) in the
+    // standalone, where nothing resizes the editor afterwards.
+    setSize(1180, 560);
 }
 
 void Ssl4000ConsoleEditor::paint(Graphics& g) {
     g.fillAll(Colour(0xff141414));
     g.setColour(Colour(0xffc8c8c8));
     g.setFont(Font(18.0f, Font::bold));
-    g.drawText("SSL 4000-STYLE CONSOLE  —  BATTLE. LEARN. SELL.",
+    g.drawText("SSL 4000-STYLE CONSOLE  -  BATTLE. LEARN. SELL.",
                getLocalBounds().removeFromTop(28), Justification::centred);
     const float gr = proc_.getBusGainReductionDb();
     grLabel.setText("BUS GR: " + String(gr, 1) + " dB", dontSendNotification);
@@ -117,9 +127,9 @@ void Ssl4000ConsoleEditor::resized() {
         col->setBounds(area.removeFromLeft(colW));
     auto masterArea = area.reduced(6);
     busTitle.setBounds(masterArea.removeFromTop(20));
-    auto row = [&](Slider& s) { s.setBounds(masterArea.removeFromTop(64)); };
+    auto row = [&](Slider& s) { s.setBounds(masterArea.removeFromTop(56)); };
     row(busThr); row(busRatio); row(busAttack); row(busRelease); row(busMakeup); row(busDrive);
-    master.setBounds(masterArea.removeFromTop(110));
+    master.setBounds(masterArea.removeFromTop(100));
     busOn.setBounds(masterArea.removeFromTop(24));
     busAuto.setBounds(masterArea.removeFromTop(24));
     grLabel.setBounds(masterArea.removeFromTop(20));
