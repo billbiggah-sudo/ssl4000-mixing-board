@@ -181,16 +181,23 @@ int main(int argc, char** argv) {
     std::vector<std::string> inputs;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
-        auto val = [&](const char* name) {
-            if (a.rfind(name, 0) == 0) return std::stof(a.substr(strlen(name) + 1));
-            fprintf(stderr, "bad arg %s\n", a.c_str());
-            exit(2);
+        // Accept both --flag value and --flag=value.
+        auto flagVal = [&](const char* name, std::string& out) -> bool {
+            const std::string n = name;
+            if (a == n) {
+                if (i + 1 >= argc) { fprintf(stderr, "%s needs a value\n", name); exit(2); }
+                out = argv[++i];
+                return true;
+            }
+            if (a.rfind(n + "=", 0) == 0) { out = a.substr(n.size() + 1); return true; }
+            return false;
         };
-        if (a.rfind("--bus-thr=", 0) == 0) busThr = val("--bus-thr");
-        else if (a.rfind("--bus-ratio=", 0) == 0) busRatio = val("--bus-ratio");
-        else if (a.rfind("--drive=", 0) == 0) drive = val("--drive");
-        else if (a.rfind("--master=", 0) == 0) masterDb = val("--master");
-        else if (a.rfind("--out=", 0) == 0) outPath = a.substr(6);
+        std::string v;
+        if (flagVal("--bus-thr", v)) busThr = std::stof(v);
+        else if (flagVal("--bus-ratio", v)) busRatio = std::stof(v);
+        else if (flagVal("--drive", v)) drive = std::stof(v);
+        else if (flagVal("--master", v)) masterDb = std::stof(v);
+        else if (flagVal("--out", v)) outPath = v;
         else if (a == "--help" || a == "-h") {
             printf("ssl4000-console-render: 8-channel SSL 4000-style console, desktop CLI\n"
                    "usage: ssl4000-console-render [--bus-thr dB] [--bus-ratio 2|4|10]\n"
